@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:mr_app/cards/home/home_footer.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../cards/profile/profile_header_card.dart';
 import '../../cards/profile/profile_options_card.dart';
+import '../../provider/auth_provider.dart';
 import '../../provider/profile_provider.dart';
 import '../../provider/theme_provider.dart';
+import '../../router/app_router.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_bar.dart';
 
@@ -31,6 +34,63 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       debugPrint('Could not launch $phoneNumber');
     }
+  }
+
+  Future<void> _handleLogout() async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Log Out'),
+        content: const Text('Are you sure you want to log out?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.white,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Log Out'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    await ref.read(authNotifierProvider.notifier).logout();
+    if (!mounted) return;
+    context.go(AppRouter.login);
+  }
+
+  Widget _buildLogoutButton(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: SizedBox(
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          onPressed: _handleLogout,
+          icon: const Icon(Iconsax.logout, color: AppColors.error),
+          label: Text(
+            'Log Out',
+            style: AppTypography.body.copyWith(
+              color: AppColors.error,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            side: const BorderSide(color: AppColors.error),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppBorderRadius.lg),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -87,6 +147,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       child: const Text('Retry'),
                     ),
                   ],
+                  const SizedBox(height: AppSpacing.lg),
+                  _buildLogoutButton(context),
                 ],
               ),
             )
@@ -119,6 +181,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     },
                   ),
 
+                  const SizedBox(height: AppSpacing.lg),
+                  _buildLogoutButton(context),
                   const SizedBox(height: AppSpacing.xl),
                   HomeFooter(),
                 ],
