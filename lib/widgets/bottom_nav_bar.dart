@@ -64,8 +64,9 @@ class _MRBottomNavBarState extends State<MRBottomNavBar> {
       _NavItem(label: 'Home', icon: Iconsax.home, filledIcon: Iconsax.home5),
       _NavItem(
         label: 'My Doctors',
-        icon: FontAwesomeIcons.userDoctor,
-        filledIcon: FontAwesomeIcons.userDoctor,
+        icon: FontAwesomeIcons.userDoctor.data,
+        filledIcon: FontAwesomeIcons.userDoctor.data,
+        isFontAwesome: true,
       ),
       _NavItem(
         label: 'Appointments',
@@ -204,15 +205,19 @@ class _NavBarItemState extends State<_NavBarItem>
                   animation: _colorAnimation,
                   builder: (context, child) {
                     final iconSize = Theme.of(context).iconTheme.size ?? 24.0;
-                    return Icon(
-                      widget.isSelected
-                          ? widget.navItem.filledIcon
-                          : widget.navItem.icon,
-                      color: widget.isSelected && isDarkMode
-                          ? Colors.white
-                          : _colorAnimation.value,
-                      size: iconSize,
-                    );
+                    final icon = widget.isSelected
+                        ? widget.navItem.filledIcon
+                        : widget.navItem.icon;
+                    final color = widget.isSelected && isDarkMode
+                        ? Colors.white
+                        : _colorAnimation.value;
+                    return widget.navItem.isFontAwesome
+                        ? FaIcon(
+                            FaIconData(icon),
+                            color: color,
+                            size: iconSize,
+                          )
+                        : Icon(icon, color: color, size: iconSize);
                   },
                 ),
               ),
@@ -270,6 +275,12 @@ class _NavItem {
   final String label;
   final IconData icon;
   final IconData filledIcon;
+  final bool isFontAwesome;
 
-  _NavItem({required this.label, required this.icon, required this.filledIcon});
+  _NavItem({
+    required this.label,
+    required this.icon,
+    required this.filledIcon,
+    this.isFontAwesome = false,
+  });
 }

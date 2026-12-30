@@ -91,7 +91,10 @@ class _MyTeamScreenState extends ConsumerState<MyTeamScreen> {
                                       ),
                                       elevation: 2,
                                     ),
-                                    icon: Icon(FontAwesomeIcons.whatsapp, size: 18),
+                                    icon: FaIcon(
+                                      FontAwesomeIcons.whatsapp,
+                                      size: 18,
+                                    ),
                                     label: const Text('Join WhatsApp Group'),
                                     onPressed: () async {
                                       final url = Uri.parse(team.whatsappGroupLink!);
