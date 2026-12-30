@@ -12,9 +12,13 @@ class MRQuickActionsCard extends ConsumerWidget {
   Widget _actionTile(
     BuildContext context,
     WidgetRef ref,
-    IconData icon,
+    Object icon,
     String label,
   ) {
+    final iconColor = Theme.of(context).brightness == Brightness.dark
+        ? AppColors.darkText
+        : AppColors.primary;
+
     return InkWell(
       onTap: () async{
         await _handleAction(context, ref, label);
@@ -34,13 +38,17 @@ class MRQuickActionsCard extends ConsumerWidget {
               borderRadius: BorderRadius.circular(AppBorderRadius.md),
             ),
             child: Center(
-              child: Icon(
-                icon,
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? AppColors.darkText
-                    : AppColors.primary,
-                size: 20,
-              ),
+              child: icon is FaIconData
+                  ? FaIcon(
+                      icon,
+                      color: iconColor,
+                      size: 20,
+                    )
+                  : Icon(
+                      icon as IconData,
+                      color: iconColor,
+                      size: 20,
+                    ),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -151,7 +159,7 @@ class MRQuickActionsCard extends ConsumerWidget {
                     (it) => _actionTile(
                       context,
                       ref,
-                      it[0] as IconData,
+                      it[0],
                       it[1] as String,
                     ),
                   )
