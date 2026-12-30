@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
@@ -145,6 +145,7 @@ class _SendEditGiftScreenState extends ConsumerState<SendEditGiftScreen> {
                 remarks: _remarksController.text.trim(),
                 // Optionally add message/status if needed
               );
+          if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Gift application updated successfully'),
@@ -162,12 +163,14 @@ class _SendEditGiftScreenState extends ConsumerState<SendEditGiftScreen> {
                 remarks: _remarksController.text.trim(),
                 // Optionally add message if needed
               );
+          if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Gift application sent successfully')),
           );
         }
         context.go('/gifts');
       } catch (e) {
+        if (!mounted) return;
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));

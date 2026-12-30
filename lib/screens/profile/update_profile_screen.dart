@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
@@ -275,7 +275,7 @@ class _UpdateProfileScreenState extends ConsumerState<UpdateProfileScreen> {
         );
 
         Future.delayed(const Duration(milliseconds: 500), () {
-          if (context.mounted) {
+          if (mounted) {
             context.pop();
           }
         });

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
@@ -47,6 +47,7 @@ class _MRAttendanceCardState extends ConsumerState<MRAttendanceCard> {
 
   Future<void> _onCheckInPressed(BuildContext context) async {
     final file = await _takeSelfie();
+    if (!context.mounted) return;
     if (file == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Selfie required to Check In.')),
@@ -58,7 +59,7 @@ class _MRAttendanceCardState extends ConsumerState<MRAttendanceCard> {
         .read(attendanceNotifierProvider.notifier)
         .checkIn(photoPath: file.path);
     final String? error = ref.read(attendanceErrorProvider);
-    if (!mounted) return;
+    if (!context.mounted) return;
 
     if (error != null && error.trim().isNotEmpty) {
       ScaffoldMessenger.of(
@@ -74,6 +75,7 @@ class _MRAttendanceCardState extends ConsumerState<MRAttendanceCard> {
 
   Future<void> _onCheckOutPressed(BuildContext context) async {
     final file = await _takeSelfie();
+    if (!context.mounted) return;
     if (file == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Selfie required to Check Out.')),
@@ -85,7 +87,7 @@ class _MRAttendanceCardState extends ConsumerState<MRAttendanceCard> {
         .read(attendanceNotifierProvider.notifier)
         .checkOut(photoPath: file.path);
     final String? error = ref.read(attendanceErrorProvider);
-    if (!mounted) return;
+    if (!context.mounted) return;
 
     if (error != null && error.trim().isNotEmpty) {
       ScaffoldMessenger.of(

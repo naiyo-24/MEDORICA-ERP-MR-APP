@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -27,9 +27,9 @@ class _VisualAdsScreenState extends ConsumerState<VisualAdsScreen> {
       final Offset center = viewerSize.center(Offset.zero);
       // Calculate translation to keep center
       final Matrix4 matrix = Matrix4.identity()
-        ..translate(center.dx, center.dy)
-        ..scale(scale)
-        ..translate(-center.dx, -center.dy);
+        ..translateByDouble(center.dx, center.dy, 0.0, 1.0)
+        ..scaleByDouble(scale, scale, 1.0, 1.0)
+        ..translateByDouble(-center.dx, -center.dy, 0.0, 1.0);
       _transformationController.value = matrix;
     }
   late PageController _pageController;

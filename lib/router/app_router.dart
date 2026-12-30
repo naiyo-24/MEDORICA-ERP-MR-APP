@@ -30,7 +30,7 @@ import '../models/chemist_shop.dart';
 import '../models/team.dart';
 import '../screens/team/my_team_screen.dart';
 import '../screens/team/team_member_details_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppRouter {
   static const String splash = '/';

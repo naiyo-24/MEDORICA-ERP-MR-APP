@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
@@ -145,12 +145,12 @@ class DoctorDetailScreen extends ConsumerWidget {
   void _showDeleteDialog(BuildContext context, WidgetRef ref, Doctor doctor) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Delete Doctor'),
         content: Text('Are you sure you want to delete ${doctor.name}?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
@@ -158,14 +158,15 @@ class DoctorDetailScreen extends ConsumerWidget {
             onPressed: () async {
               await ref.read(doctorProvider.notifier).deleteDoctor(doctor.id);
               final String? error = ref.read(doctorProvider).error;
+              if (!dialogContext.mounted) return;
+              Navigator.of(dialogContext).pop();
+              if (!context.mounted) return;
               if (error != null) {
-                Navigator.of(context).pop();
                 ScaffoldMessenger.of(
                   context,
                 ).showSnackBar(SnackBar(content: Text(error)));
                 return;
               }
-              Navigator.of(context).pop();
               context.pop();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Doctor deleted successfully')),

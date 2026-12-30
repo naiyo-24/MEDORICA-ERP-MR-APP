@@ -8,12 +8,7 @@ class GiftNotifier extends StateNotifier<List<Gift>> {
   List<GiftItem> get giftInventoryItems => _giftInventoryItems;
 
 
-  String? _currentMrId;
-  String? get currentMrId => _currentMrId;
-  set currentMrId(String? mrId) {
-    _currentMrId = mrId;
-    // Removed automatic fetch to prevent repeated API calls
-  }
+  String? currentMrId;
 
   GiftNotifier() : super([]) {
     _fetchGiftInventory();
@@ -22,7 +17,7 @@ class GiftNotifier extends StateNotifier<List<Gift>> {
 
   // Fetch gifts for the current MR from backend
   Future<void> fetchGiftsForMr([String? mrId]) async {
-    final id = mrId ?? _currentMrId;
+    final id = mrId ?? currentMrId;
     if (id == null) {
       state = [];
       return;
@@ -56,7 +51,7 @@ class GiftNotifier extends StateNotifier<List<Gift>> {
     DateTime? giftDate,
     String? remarks,
   }) async {
-    final id = mrId ?? _currentMrId;
+    final id = mrId ?? currentMrId;
     if (id == null) return;
     await _giftServices.postMrGiftApplication(
       mrId: id,
@@ -81,7 +76,7 @@ class GiftNotifier extends StateNotifier<List<Gift>> {
     String? remarks,
     String? status,
   }) async {
-    final id = mrId ?? _currentMrId;
+    final id = mrId ?? currentMrId;
     if (id == null) return;
     await _giftServices.updateMrGiftApplication(
       mrId: id,
@@ -98,7 +93,7 @@ class GiftNotifier extends StateNotifier<List<Gift>> {
 
   // Delete MR Gift Application
   Future<void> deleteMrGiftApplication(int requestId, [String? mrId]) async {
-    final id = mrId ?? _currentMrId;
+    final id = mrId ?? currentMrId;
     if (id == null) return;
     await _giftServices.deleteMrGiftApplication(requestId);
     await fetchGiftsForMr(id);
