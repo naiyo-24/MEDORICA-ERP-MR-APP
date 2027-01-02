@@ -23,10 +23,9 @@ class HomeState {
   HomeMonthlyTarget get selectedMonthTarget {
     final key = _monthKey(selectedMonth.year, selectedMonth.month);
     return monthlyTargets[key] ??
-        HomeMonthlyTarget(
-          month: DateTime(selectedMonth.year, selectedMonth.month),
-          targetAmount: 0,
-          achievedAmount: 0,
+        HomeMonthlyTarget.unset(
+          year: selectedMonth.year,
+          month: selectedMonth.month,
         );
   }
 
@@ -95,6 +94,29 @@ class HomeNotifier extends StateNotifier<HomeState> {
     }
   }
 
+  Future<void> refreshMonthlyTargets() async {
+    final mrId = _activemrId;
+    if (mrId == null || mrId.isEmpty) {
+      return;
+    }
+
+    await loadMonthlyTargetsBymrId(mrId);
+  }
+
+  Future<void> refreshSelectedMonthTarget() async {
+    final mrId = _activemrId;
+    if (mrId == null || mrId.isEmpty) {
+      return;
+    }
+
+    final selected = state.selectedMonth;
+    await loadMonthlyTargetByAsmYearMonth(
+      mrId: mrId,
+      year: selected.year,
+      month: selected.month,
+    );
+  }
+
   Future<void> loadMonthlyTargetsBymrId(String mrId) async {
     state = state.copyWith(isLoading: true, error: null);
 
@@ -143,11 +165,7 @@ class HomeNotifier extends StateNotifier<HomeState> {
       final message = _readErrorMessage(error);
       if (message.toLowerCase().contains('monthly target not found')) {
         upsertMonthlyTarget(
-          HomeMonthlyTarget(
-            month: DateTime(year, month),
-            targetAmount: 0,
-            achievedAmount: 0,
-          ),
+          HomeMonthlyTarget.unset(year: year, month: month, mrId: mrId),
         );
         state = state.copyWith(isLoading: false, error: null);
         return;

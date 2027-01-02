@@ -31,7 +31,11 @@ class MonthlyTargetCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedMonth = ref.watch(homeSelectedMonthProvider);
     final monthlyTarget = ref.watch(homeProvider);
+    final isLoading = ref.watch(homeMonthlyTargetLoadingProvider);
+    final error = ref.watch(homeMonthlyTargetErrorProvider);
     final homeNotifier = ref.read(homeNotifierProvider.notifier);
+    final progressPercent = (monthlyTarget.achievedPercentage * 100)
+        .toStringAsFixed(0);
 
     final currentYear = DateTime.now().year;
     final years = List<int>.generate(7, (index) => currentYear - 3 + index);
@@ -90,6 +94,35 @@ class MonthlyTargetCard extends ConsumerWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    const Spacer(),
+                    if (isLoading)
+                      const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.white,
+                        ),
+                      )
+                    else if (!monthlyTarget.hasTarget && error == null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.white.withAlpha(32),
+                          borderRadius: AppBorderRadius.maxRadius,
+                        ),
+                        child: Text(
+                          'No target assigned yet',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -225,6 +258,25 @@ class MonthlyTargetCard extends ConsumerWidget {
                   value: _currency(monthlyTarget.remainingAmount),
                 ),
                 const SizedBox(height: AppSpacing.md),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Progress',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.white.withAlpha(220),
+                      ),
+                    ),
+                    Text(
+                      '$progressPercent%',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
                 ClipRRect(
                   borderRadius: AppBorderRadius.maxRadius,
                   child: LinearProgressIndicator(
@@ -234,6 +286,30 @@ class MonthlyTargetCard extends ConsumerWidget {
                     color: AppColors.secondary,
                   ),
                 ),
+                if (error != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          error,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.white.withAlpha(220),
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => homeNotifier.refreshSelectedMonthTarget(),
+                        child: const Text(
+                          'Retry',
+                          style: TextStyle(color: AppColors.white),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

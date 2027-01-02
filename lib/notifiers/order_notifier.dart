@@ -24,9 +24,14 @@ class OrderState {
 }
 
 class OrderNotifier extends StateNotifier<OrderState> {
-  OrderNotifier(this._orderServices) : super(const OrderState());
+  OrderNotifier(
+    this._orderServices, {
+    Future<void> Function()? onOrderChanged,
+  }) : _onOrderChanged = onOrderChanged,
+       super(const OrderState());
 
   final OrderServices _orderServices;
+  final Future<void> Function()? _onOrderChanged;
   String? _activemrId;
 
   Future<void> syncAsm(String? mrId) async {
@@ -126,6 +131,9 @@ class OrderNotifier extends StateNotifier<OrderState> {
         error: null,
         orders: [enrichedOrder, ...state.orders],
       );
+      if (_onOrderChanged != null) {
+        await _onOrderChanged();
+      }
     } catch (error) {
       state = state.copyWith(isLoading: false, error: _readErrorMessage(error));
       rethrow;
@@ -203,6 +211,9 @@ class OrderNotifier extends StateNotifier<OrderState> {
             if (order.id == orderId) enrichedOrder else order,
         ],
       );
+      if (_onOrderChanged != null) {
+        await _onOrderChanged();
+      }
     } catch (error) {
       state = state.copyWith(isLoading: false, error: _readErrorMessage(error));
       rethrow;
@@ -217,6 +228,9 @@ class OrderNotifier extends StateNotifier<OrderState> {
         isLoading: false,
         orders: state.orders.where((order) => order.id != id).toList(),
       );
+      if (_onOrderChanged != null) {
+        await _onOrderChanged();
+      }
     } catch (error) {
       state = state.copyWith(isLoading: false, error: _readErrorMessage(error));
       rethrow;

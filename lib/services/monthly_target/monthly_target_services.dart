@@ -48,8 +48,12 @@ class MonthlyTargetServices {
       return data
           .whereType<Map<String, dynamic>>()
           .map(HomeMonthlyTarget.fromJson)
-          .toList();
+          .toList()
+        ..sort((a, b) => b.month.compareTo(a.month));
     } on DioException catch (error) {
+      if (error.response?.statusCode == 404) {
+        return const [];
+      }
       throw Exception(_extractErrorMessage(error));
     } catch (_) {
       throw Exception('Unable to load monthly targets right now.');
@@ -74,6 +78,9 @@ class MonthlyTargetServices {
 
       return HomeMonthlyTarget.fromJson(data);
     } on DioException catch (error) {
+      if (error.response?.statusCode == 404) {
+        return HomeMonthlyTarget.unset(year: year, month: month, mrId: mrId);
+      }
       throw Exception(_extractErrorMessage(error));
     } catch (_) {
       throw Exception('Unable to load monthly target right now.');

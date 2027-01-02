@@ -6,6 +6,7 @@ class HomeMonthlyTarget {
   final String mrId;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final bool isTargetSet;
 
   const HomeMonthlyTarget({
     required this.month,
@@ -15,7 +16,23 @@ class HomeMonthlyTarget {
     this.mrId = '',
     this.createdAt,
     this.updatedAt,
+    this.isTargetSet = true,
   });
+
+  factory HomeMonthlyTarget.unset({
+    required int year,
+    required int month,
+    String mrId = '',
+  }) {
+    return HomeMonthlyTarget(
+      month: DateTime(year, month),
+      targetAmount: 0,
+      achievedAmount: 0,
+      apiRemainingAmount: 0,
+      mrId: mrId,
+      isTargetSet: false,
+    );
+  }
 
   factory HomeMonthlyTarget.fromJson(Map<String, dynamic> json) {
     final year = _readInt(json['year']) ?? DateTime.now().year;
@@ -29,8 +46,11 @@ class HomeMonthlyTarget {
       mrId: _readString(json['mr_id']) ?? '',
       createdAt: _readDateTime(json['created_at']),
       updatedAt: _readDateTime(json['updated_at']),
+      isTargetSet: (_readDouble(json['opening_target_rupees']) ?? 0) > 0,
     );
   }
+
+  bool get hasTarget => isTargetSet && targetAmount > 0;
 
   double get remainingAmount {
     if (apiRemainingAmount != null) {
@@ -61,6 +81,7 @@ class HomeMonthlyTarget {
     String? mrId,
     DateTime? createdAt,
     DateTime? updatedAt,
+    bool? isTargetSet,
   }) {
     return HomeMonthlyTarget(
       month: month ?? this.month,
@@ -70,6 +91,7 @@ class HomeMonthlyTarget {
       mrId: mrId ?? this.mrId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      isTargetSet: isTargetSet ?? this.isTargetSet,
     );
   }
 }

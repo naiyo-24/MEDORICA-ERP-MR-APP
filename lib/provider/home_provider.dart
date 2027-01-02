@@ -22,6 +22,15 @@ final homeMonthlyTargetErrorProvider = Provider<String?>((ref) {
   return ref.watch(homeNotifierProvider).error;
 });
 
+final homeMonthlyTargetHistoryProvider = Provider<List<HomeMonthlyTarget>>((
+  ref,
+) {
+  final targets =
+      ref.watch(homeNotifierProvider).monthlyTargets.values.toList()
+        ..sort((a, b) => b.month.compareTo(a.month));
+  return targets;
+});
+
 final homeTodaysAttendanceProvider = FutureProvider<Attendance?>((ref) async {
   final authState = ref.watch(authNotifierProvider);
   final mrId = authState.mr?.mrId;

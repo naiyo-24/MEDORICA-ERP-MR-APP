@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import '../notifiers/home_notifier.dart';
 import '../notifiers/order_notifier.dart';
 import '../models/order.dart';
 import '../services/order/order_services.dart';
@@ -13,7 +14,11 @@ final orderServicesProvider = Provider<OrderServices>((ref) {
 final orderNotifierProvider = StateNotifierProvider<OrderNotifier, OrderState>((
   ref,
 ) {
-  final notifier = OrderNotifier(ref.read(orderServicesProvider));
+  final notifier = OrderNotifier(
+    ref.read(orderServicesProvider),
+    onOrderChanged: () =>
+        ref.read(homeNotifierProvider.notifier).refreshMonthlyTargets(),
+  );
 
   ref.listen(authNotifierProvider, (previous, next) {
     final mrId = next.mr?.mrId;

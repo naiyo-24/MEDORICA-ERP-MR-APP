@@ -9,6 +9,8 @@ import '../../cards/home/greeting_card.dart';
 import '../../cards/home/home_footer.dart';
 import '../../cards/home/quick_actions_card.dart';
 import '../../cards/home/quit_app_bottomsheet.dart';
+import '../../notifiers/home_notifier.dart';
+import '../../provider/home_provider.dart';
 import '../../widgets/ads_carousels.dart';
 import '../../widgets/app_bar.dart';
 import '../../widgets/bottom_nav_bar.dart';
@@ -37,8 +39,14 @@ class HomeScreen extends ConsumerWidget {
       appBar: MRAppBar(showBack: false),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       bottomNavigationBar: const MRBottomNavBar(),
-      body: SingleChildScrollView(
-        child: Padding(
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await ref.read(homeNotifierProvider.notifier).refreshMonthlyTargets();
+          ref.invalidate(homeTodaysAttendanceProvider);
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.screenPaddingHorizontal,
           ),
@@ -62,6 +70,7 @@ class HomeScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
       ),
       ),
     );
