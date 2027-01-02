@@ -1,13 +1,17 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../models/notification.dart';
 import '../api_url.dart';
 
 class NotificationServices {
-  NotificationServices({Dio? dio})
-    : _dio =
+  NotificationServices({
+    Dio? dio,
+    WebSocketChannel Function(Uri uri)? webSocketFactory,
+  }) : _webSocketFactory = webSocketFactory ?? WebSocketChannel.connect,
+       _dio =
           dio ??
           Dio(
             BaseOptions(
@@ -36,6 +40,11 @@ class NotificationServices {
   }
 
   final Dio _dio;
+  final WebSocketChannel Function(Uri uri) _webSocketFactory;
+
+  WebSocketChannel connectMrNotificationsWebSocket() {
+    return _webSocketFactory(Uri.parse(ApiUrl.notificationsWsMrUrl));
+  }
 
   Future<List<NotificationModel>> fetchAsmNotifications() async {
     try {

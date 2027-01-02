@@ -7,7 +7,7 @@ class ApiUrl {
   //static const String _defaultBaseUrl = 'https://appbackend.medoricapharma.com';
   //192.168.0.152
   //static const String _defaultBaseUrl = 'http://192.168.0.152:8000';
-  static const String _defaultBaseUrl = 'http://192.168.1.37:8000';
+  static const String _defaultBaseUrl = 'http://192.168.1.37:8033';
 
   // Override at runtime if needed:
   // flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
@@ -28,6 +28,19 @@ class ApiUrl {
     }
 
     return normalized;
+  }
+
+  static String get wsBaseUrl {
+    final String httpBase = baseUrl.endsWith('/')
+        ? baseUrl.substring(0, baseUrl.length - 1)
+        : baseUrl;
+    if (httpBase.startsWith('https://')) {
+      return 'wss://${httpBase.substring('https://'.length)}';
+    }
+    if (httpBase.startsWith('http://')) {
+      return 'ws://${httpBase.substring('http://'.length)}';
+    }
+    return httpBase;
   }
   
   // MR App Update Endpoints
@@ -153,6 +166,8 @@ class ApiUrl {
   
    // Notification Endpoints
   static const String notificationsGetAllmr = '/notifications/get-all/mr';
+  static const String notificationsWsMr = '/notifications/ws?audience=mr';
+  static String get notificationsWsMrUrl => '$wsBaseUrl$notificationsWsMr';
 
    // Helper to construct full URL for a given path   
   static String getFullUrl(String path) {

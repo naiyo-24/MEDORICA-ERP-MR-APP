@@ -9,6 +9,7 @@ import 'package:mr_app/provider/gift_provider.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 import 'provider/auth_provider.dart';
+import 'provider/notification_provider.dart';
 import 'provider/theme_provider.dart';
 
 Future<void> main() async {
@@ -40,6 +41,7 @@ class MyApp extends StatelessWidget {
         }
         return Consumer(
           builder: (context, ref, _) {
+            ref.watch(notificationProvider);
             ref.listen<AuthState>(authNotifierProvider, (previous, next) {
               final mrId = next.mr?.mrId;
               ref.read(currentMrIdProvider.notifier).state = mrId;

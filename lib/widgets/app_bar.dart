@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
+import '../provider/notification_provider.dart';
 import '../../theme/app_theme.dart';
 
-class MRAppBar extends StatelessWidget implements PreferredSizeWidget {
+class MRAppBar extends ConsumerWidget implements PreferredSizeWidget {
   final bool showBack;
   final bool showActions;
   final String? titleText;
@@ -25,7 +27,8 @@ class MRAppBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(72);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unreadCount = ref.watch(unreadNotificationCountProvider);
     return AppBar(
       backgroundColor: Theme.of(context).colorScheme.surface,
       elevation: 0,
@@ -66,9 +69,13 @@ class MRAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         if (showActions) ...[
           IconButton(
-            icon: Icon(
-              Iconsax.notification,
-              color: Theme.of(context).colorScheme.onSurface,
+            icon: Badge.count(
+              count: unreadCount,
+              isLabelVisible: unreadCount > 0,
+              child: Icon(
+                Iconsax.notification,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
             onPressed: () => context.push('/notifications'),
           ),
